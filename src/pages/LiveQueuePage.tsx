@@ -1,11 +1,10 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useQueueStore } from '@/store/queueStore';
-import { DEPARTMENTS, STATUS_LABELS } from '@/types/queue';
+import { DEPARTMENTS } from '@/types/queue';
 import type { Department } from '@/types/queue';
+import Navbar from '@/components/Navbar';
 
 const LiveQueuePage = () => {
-  const navigate = useNavigate();
   const { tokens, getNowServing, getQueueByDepartment, getWaitingCount } = useQueueStore();
   const [selectedDept, setSelectedDept] = useState<Department>('OPD');
   const [, setTick] = useState(0);
@@ -23,14 +22,7 @@ const LiveQueuePage = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <header className="border-b border-border px-6 py-4 flex items-center justify-between">
-        <button onClick={() => navigate('/')} className="font-display text-2xl font-800 tracking-tight text-foreground">
-          Queue<span className="text-primary">Care</span>
-        </button>
-        <button onClick={() => navigate('/display')} className="text-sm text-muted-foreground hover:text-foreground transition-colors font-display">
-          Display Mode →
-        </button>
-      </header>
+      <Navbar />
 
       <main className="flex-1 px-6 py-8 max-w-3xl mx-auto w-full">
         {/* Department tabs */}

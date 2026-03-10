@@ -1,23 +1,11 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import Navbar from '@/components/Navbar';
 
 const LandingPage = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      {/* Header */}
-      <header className="border-b border-border px-6 py-4 flex items-center justify-between">
-        <h1 className="font-display text-2xl font-800 tracking-tight text-foreground">
-          Queue<span className="text-primary">Care</span>
-        </h1>
-        <nav className="flex gap-3">
-          <Link to="/admin">
-            <Button variant="ghost" size="sm">Admin Dashboard</Button>
-          </Link>
-          <Link to="/display">
-            <Button variant="ghost" size="sm">Display Mode</Button>
-          </Link>
-        </nav>
-      </header>
+      <Navbar />
 
       {/* Hero */}
       <main className="flex-1 flex items-center justify-center px-6">
