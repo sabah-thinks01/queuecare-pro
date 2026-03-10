@@ -105,8 +105,9 @@ const DisplayScreen = () => {
       </div>
 
       {/* Footer */}
-      <div className="mt-6 text-center text-sm text-background/30 font-display">
-        Auto-refreshing • QueueCare Hospital Display
+      <div className="mt-6 flex items-center justify-between text-sm text-background/30 font-display">
+        <Link to="/" className="hover:text-background/60 transition-colors">← Back to Home</Link>
+        <span>Auto-refreshing • QueueCare Hospital Display</span>
       </div>
     </div>
   );

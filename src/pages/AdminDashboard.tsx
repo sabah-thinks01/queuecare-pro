@@ -1,13 +1,13 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { useQueueStore } from '@/store/queueStore';
 import { DEPARTMENTS, AVG_SERVICE_TIME } from '@/types/queue';
 import type { Department, Token } from '@/types/queue';
 import { toast } from 'sonner';
+import Navbar from '@/components/Navbar';
+import SmsSimulationPanel from '@/components/SmsSimulationPanel';
 
 const AdminDashboard = () => {
-  const navigate = useNavigate();
   const {
     tokens,
     callNext,
@@ -24,11 +24,32 @@ const AdminDashboard = () => {
   const [selectedDept, setSelectedDept] = useState<Department>('OPD');
   const [selectedToken, setSelectedToken] = useState<Token | null>(null);
 
+  // Track SMS alerts already shown
+  const alertedTokens = useRef<Set<string>>(new Set());
+
   const nowServing = getNowServing(selectedDept);
   const queue = getQueueByDepartment(selectedDept);
   const waitingCount = getWaitingCount(selectedDept);
   const servedToday = tokens.filter((t) => t.department === selectedDept && t.status === 'served').length;
   const skippedToday = tokens.filter((t) => t.department === selectedDept && t.status === 'skipped').length;
+
+  // SMS Alert Simulation: when a token is 3 positions away
+  useEffect(() => {
+    DEPARTMENTS.forEach((dept) => {
+      const deptQueue = getQueueByDepartment(dept);
+      // Position index 2 = 3rd in line (0-indexed)
+      if (deptQueue.length >= 3) {
+        const token = deptQueue[2];
+        if (!alertedTokens.current.has(token.token_id)) {
+          alertedTokens.current.add(token.token_id);
+          toast(
+            `📱 SMS to ${token.phone_number}:\nQueueCare Alert: Your turn is approaching. Please proceed to ${dept} counter.`,
+            { duration: 6000 }
+          );
+        }
+      }
+    });
+  }, [tokens, getQueueByDepartment]);
 
   const handleCallNext = () => {
     const next = callNext(selectedDept);
@@ -74,17 +95,7 @@ const AdminDashboard = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      {/* Header */}
-      <header className="border-b border-border px-6 py-4 flex items-center justify-between bg-card">
-        <button onClick={() => navigate('/')} className="font-display text-2xl font-800 tracking-tight text-foreground">
-          Queue<span className="text-primary">Care</span>
-          <span className="text-sm font-body text-muted-foreground ml-3">Admin</span>
-        </button>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => navigate('/display')}>Display Mode</Button>
-          <Button variant="outline" size="sm" onClick={() => navigate('/queue')}>Live Queue</Button>
-        </div>
-      </header>
+      <Navbar />
 
       <div className="flex-1 flex flex-col lg:flex-row">
         {/* Left: Navigation & Actions */}
@@ -124,9 +135,9 @@ const AdminDashboard = () => {
         </aside>
 
         {/* Center: Queue List */}
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-6 space-y-6">
           {/* Now Serving banner */}
-          <div className="bg-accent text-accent-foreground rounded-lg p-6 mb-6 flex items-center justify-between">
+          <div className="bg-accent text-accent-foreground rounded-lg p-6 flex items-center justify-between">
             <div>
               <p className="text-sm font-display font-600 uppercase tracking-wider opacity-80">Now Serving — {selectedDept}</p>
               {nowServing ? (
@@ -193,7 +204,7 @@ const AdminDashboard = () => {
 
           {/* Skipped / Late patients */}
           {tokens.filter((t) => t.department === selectedDept && t.status === 'skipped').length > 0 && (
-            <div className="bg-card border border-border rounded-lg overflow-hidden mt-6">
+            <div className="bg-card border border-border rounded-lg overflow-hidden">
               <div className="px-6 py-4 border-b border-border">
                 <h3 className="font-display font-700 text-foreground">Skipped Patients</h3>
               </div>
@@ -214,6 +225,9 @@ const AdminDashboard = () => {
               </div>
             </div>
           )}
+
+          {/* SMS Simulation Panel */}
+          <SmsSimulationPanel />
         </main>
 
         {/* Right: Token Details */}

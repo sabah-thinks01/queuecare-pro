@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { useQueueStore } from '@/store/queueStore';
 import type { Department } from '@/types/queue';
 import { DEPARTMENTS } from '@/types/queue';
+import Navbar from '@/components/Navbar';
 
 type Step = 'name' | 'phone' | 'department' | 'done';
 
@@ -35,11 +36,7 @@ const GenerateTokenPage = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <header className="border-b border-border px-6 py-4">
-        <button onClick={() => navigate('/')} className="font-display text-2xl font-800 tracking-tight text-foreground">
-          Queue<span className="text-primary">Care</span>
-        </button>
-      </header>
+      <Navbar />
 
       <main className="flex-1 flex items-center justify-center px-6">
         <div className="w-full max-w-md">
