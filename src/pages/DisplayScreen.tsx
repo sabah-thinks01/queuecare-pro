@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useQueueStore } from '@/store/queueStore';
 import { DEPARTMENTS } from '@/types/queue';
 import type { Department } from '@/types/queue';
