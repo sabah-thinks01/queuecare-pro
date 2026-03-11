@@ -15,6 +15,7 @@ interface QueueState {
   setPriority: (tokenId: string) => void;
   moveToWaiting: (tokenId: string) => void;
   undoLast: () => void;
+  cancelToken: (tokenId: string) => void;
   getQueueByDepartment: (department: Department) => Token[];
   getNowServing: (department: Department) => Token | undefined;
   getWaitingCount: (department: Department) => number;
