@@ -108,6 +108,34 @@ const GenerateTokenPage = () => {
                   New Token
                 </Button>
               </div>
+
+              <Button
+                variant="outline"
+                onClick={() => setShowCancelDialog(true)}
+                className="w-full mt-3 border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive"
+              >
+                Leave Queue
+              </Button>
+
+              <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Leave Queue?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Are you sure you want to leave the queue? Your token will be cancelled.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setShowCancelDialog(false)}>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={handleLeaveQueue}
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    >
+                      Confirm
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           ) : (
             <>
