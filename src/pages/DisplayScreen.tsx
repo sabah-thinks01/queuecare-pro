@@ -1,21 +1,54 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useQueueStore } from '@/store/queueStore';
-import { DEPARTMENTS } from '@/types/queue';
+import { DEPARTMENTS, AVG_SERVICE_TIME } from '@/types/queue';
 import type { Department } from '@/types/queue';
+
+const CHIME_URL = 'https://actions.google.com/sounds/v1/alarms/beep_short.ogg';
 
 const DisplayScreen = () => {
   const { getNowServing, getQueueByDepartment, getWaitingCount } = useQueueStore();
   const [, setTick] = useState(0);
+  const [activeDept, setActiveDept] = useState<Department | 'all'>('all');
+  const [flashDepts, setFlashDepts] = useState<Set<Department>>(new Set());
+  const prevServing = useRef<Record<Department, string | undefined>>({} as any);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Auto-refresh every 3 seconds
+  // Preload audio
   useEffect(() => {
-    const interval = setInterval(() => setTick((t) => t + 1), 3000);
-    return () => clearInterval(interval);
+    audioRef.current = new Audio(CHIME_URL);
+    audioRef.current.volume = 0.6;
   }, []);
 
-  // Cycle through departments every 10 seconds if desired, or show all
-  const [activeDept, setActiveDept] = useState<Department | 'all'>('all');
+  // Auto-refresh every 3 seconds + detect serving changes
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTick((t) => t + 1);
+
+      const newFlash = new Set<Department>();
+      for (const dept of DEPARTMENTS) {
+        const current = getNowServing(dept);
+        const currentId = current?.token_id;
+        const prevId = prevServing.current[dept];
+
+        if (currentId && currentId !== prevId) {
+          newFlash.add(dept);
+          // Play chime
+          if (audioRef.current) {
+            audioRef.current.currentTime = 0;
+            audioRef.current.play().catch(() => {});
+          }
+        }
+        prevServing.current[dept] = currentId;
+      }
+
+      if (newFlash.size > 0) {
+        setFlashDepts(newFlash);
+        setTimeout(() => setFlashDepts(new Set()), 1500);
+      }
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [getNowServing]);
 
   const departments = activeDept === 'all' ? DEPARTMENTS : [activeDept];
 
@@ -56,19 +89,27 @@ const DisplayScreen = () => {
           const queue = getQueueByDepartment(dept);
           const nextFive = queue.slice(0, 5);
           const waitingCount = getWaitingCount(dept);
+          const isFlashing = flashDepts.has(dept);
 
           return (
-            <div key={dept} className="bg-background/5 rounded-xl p-6 border border-background/10 flex flex-col">
+            <div
+              key={dept}
+              className={`bg-background/5 rounded-xl p-6 border border-background/10 flex flex-col transition-all duration-300 ${
+                isFlashing ? 'ring-4 ring-primary bg-primary/10' : ''
+              }`}
+            >
               <div className="flex items-center justify-between mb-6">
                 <h2 className="font-display text-2xl font-700">{dept}</h2>
                 <span className="text-sm text-background/60 font-display">{waitingCount} waiting</span>
               </div>
 
               {/* Now Serving */}
-              <div className="text-center py-6 mb-4">
+              <div className={`text-center py-6 mb-4 rounded-lg transition-all duration-500 ${isFlashing ? 'bg-primary/20 scale-105' : ''}`}>
                 <p className="text-sm font-display font-600 text-background/60 uppercase tracking-wider mb-2">Now Serving</p>
                 {nowServing ? (
-                  <p className="font-display text-8xl font-800 text-primary serve-pulse">{nowServing.token_number}</p>
+                  <p className={`font-display text-8xl font-800 text-primary ${isFlashing ? 'animate-scale-in' : 'serve-pulse'}`}>
+                    {nowServing.token_number}
+                  </p>
                 ) : (
                   <p className="font-display text-3xl text-background/40">—</p>
                 )}
@@ -88,7 +129,7 @@ const DisplayScreen = () => {
                       >
                         <span className="font-display text-2xl font-700">{token.token_number}</span>
                         <span className={`text-xs font-display font-600 px-2 py-1 rounded ${
-                          token.status === 'priority' ? 'bg-alert text-background' : 'text-background/50'
+                          token.status === 'priority' ? 'bg-destructive text-background' : 'text-background/50'
                         }`}>
                           {token.status === 'priority' ? 'PRIORITY' : token.user_name}
                         </span>
