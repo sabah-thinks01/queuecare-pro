@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useQueueStore } from '@/store/queueStore';
-import { DEPARTMENTS } from '@/types/queue';
+import { DEPARTMENTS, AVG_SERVICE_TIME } from '@/types/queue';
 import type { Department } from '@/types/queue';
 import Navbar from '@/components/Navbar';
 
@@ -9,7 +9,6 @@ const LiveQueuePage = () => {
   const [selectedDept, setSelectedDept] = useState<Department>('OPD');
   const [, setTick] = useState(0);
 
-  // Auto-refresh every 5 seconds
   useEffect(() => {
     const interval = setInterval(() => setTick((t) => t + 1), 5000);
     return () => clearInterval(interval);
@@ -19,6 +18,7 @@ const LiveQueuePage = () => {
   const queue = getQueueByDepartment(selectedDept);
   const nextFive = queue.slice(0, 5);
   const waitingCount = getWaitingCount(selectedDept);
+  const estWait = waitingCount * AVG_SERVICE_TIME[selectedDept];
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -46,9 +46,17 @@ const LiveQueuePage = () => {
         <div className="bg-card border border-border rounded-lg p-8 text-center mb-6 crossfade-enter">
           <p className="text-sm font-display font-600 text-muted-foreground uppercase tracking-wider mb-2">Now Serving</p>
           {nowServing ? (
-            <p className="font-display text-7xl font-800 text-accent serve-pulse">{nowServing.token_number}</p>
+            <>
+              <p className="font-display text-7xl font-800 text-accent serve-pulse">{nowServing.token_number}</p>
+              <p className="text-sm text-muted-foreground mt-3">~{estWait} min estimated wait for next in line</p>
+            </>
           ) : (
-            <p className="font-display text-2xl text-muted-foreground">No one is being served</p>
+            <>
+              <p className="font-display text-2xl text-muted-foreground">No one is being served</p>
+              {waitingCount > 0 && (
+                <p className="text-sm text-muted-foreground mt-2">~{estWait} min estimated wait</p>
+              )}
+            </>
           )}
         </div>
 
@@ -81,7 +89,7 @@ const LiveQueuePage = () => {
                   </div>
                   <span className={`text-xs font-display font-600 px-3 py-1 rounded-full ${
                     token.status === 'priority'
-                      ? 'bg-priority text-priority-foreground'
+                      ? 'bg-primary text-primary-foreground'
                       : 'bg-secondary text-secondary-foreground'
                   }`}>
                     {token.status === 'priority' ? 'Priority' : `#${i + 1}`}
