@@ -81,9 +81,9 @@ const LandingPage = () => {
           <p className="text-muted-foreground text-sm mb-3">
             Send an SMS to join the queue from any phone.
           </p>
-          <code className="block bg-secondary px-4 py-3 rounded text-sm font-body text-foreground">
-            SMS "JOIN OPD" to +1-XXX-XXX-XXXX
-          </code>
+          <p className="block bg-secondary px-4 py-3 rounded text-sm font-body text-muted-foreground italic">
+            Contact your hospital for the SMS number
+          </p>
         </div>
       </main>
 

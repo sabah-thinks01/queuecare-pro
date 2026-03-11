@@ -2,6 +2,16 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { useQueueStore } from '@/store/queueStore';
 import type { Department } from '@/types/queue';
 import { DEPARTMENTS } from '@/types/queue';
@@ -12,12 +22,14 @@ type Step = 'name' | 'phone' | 'department' | 'done';
 const GenerateTokenPage = () => {
   const navigate = useNavigate();
   const generateToken = useQueueStore((s) => s.generateToken);
+  const cancelToken = useQueueStore((s) => s.cancelToken);
 
   const [step, setStep] = useState<Step>('name');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [department, setDepartment] = useState<Department | null>(null);
   const [generatedToken, setGeneratedToken] = useState<ReturnType<typeof generateToken> | null>(null);
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
 
   const handleNameSubmit = () => {
     if (name.trim().length >= 2) setStep('phone');
@@ -40,6 +52,14 @@ const GenerateTokenPage = () => {
     setPhone('');
     setDepartment(null);
     setGeneratedToken(null);
+  };
+
+  const handleLeaveQueue = () => {
+    if (generatedToken) {
+      cancelToken(generatedToken.token_id);
+    }
+    setShowCancelDialog(false);
+    handleNewToken();
   };
 
   return (
@@ -88,6 +108,34 @@ const GenerateTokenPage = () => {
                   New Token
                 </Button>
               </div>
+
+              <Button
+                variant="outline"
+                onClick={() => setShowCancelDialog(true)}
+                className="w-full mt-3 border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive"
+              >
+                Leave Queue
+              </Button>
+
+              <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Leave Queue?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Are you sure you want to leave the queue? Your token will be cancelled.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setShowCancelDialog(false)}>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={handleLeaveQueue}
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    >
+                      Confirm
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           ) : (
             <>

@@ -15,6 +15,7 @@ interface QueueState {
   setPriority: (tokenId: string) => void;
   moveToWaiting: (tokenId: string) => void;
   undoLast: () => void;
+  cancelToken: (tokenId: string) => void;
   getQueueByDepartment: (department: Department) => Token[];
   getNowServing: (department: Department) => Token | undefined;
   getWaitingCount: (department: Department) => number;
@@ -112,6 +113,12 @@ export const useQueueStore = create<QueueState>((set, get) => ({
       tokens: s.tokens.map((t) =>
         t.token_id === tokenId ? { ...t, status: 'waiting' as TokenStatus } : t
       ),
+    }));
+  },
+
+  cancelToken: (tokenId) => {
+    set((s) => ({
+      tokens: s.tokens.filter((t) => t.token_id !== tokenId),
     }));
   },
 
