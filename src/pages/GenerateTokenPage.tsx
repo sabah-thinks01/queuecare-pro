@@ -22,12 +22,14 @@ type Step = 'name' | 'phone' | 'department' | 'done';
 const GenerateTokenPage = () => {
   const navigate = useNavigate();
   const generateToken = useQueueStore((s) => s.generateToken);
+  const cancelToken = useQueueStore((s) => s.cancelToken);
 
   const [step, setStep] = useState<Step>('name');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [department, setDepartment] = useState<Department | null>(null);
   const [generatedToken, setGeneratedToken] = useState<ReturnType<typeof generateToken> | null>(null);
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
 
   const handleNameSubmit = () => {
     if (name.trim().length >= 2) setStep('phone');
@@ -50,6 +52,14 @@ const GenerateTokenPage = () => {
     setPhone('');
     setDepartment(null);
     setGeneratedToken(null);
+  };
+
+  const handleLeaveQueue = () => {
+    if (generatedToken) {
+      cancelToken(generatedToken.token_id);
+    }
+    setShowCancelDialog(false);
+    handleNewToken();
   };
 
   return (
