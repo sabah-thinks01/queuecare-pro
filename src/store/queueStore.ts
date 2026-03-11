@@ -116,6 +116,12 @@ export const useQueueStore = create<QueueState>((set, get) => ({
     }));
   },
 
+  cancelToken: (tokenId) => {
+    set((s) => ({
+      tokens: s.tokens.filter((t) => t.token_id !== tokenId),
+    }));
+  },
+
   undoLast: () => {
     const state = get();
     const last = state.undoStack[state.undoStack.length - 1];
