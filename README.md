@@ -147,8 +147,8 @@ Explore the repository to understand the application's source code, components, 
 
 QueueCare was developed as part of a student innovation and hackathon journey.
 
-- 🥈 Second Prize — Buildathon, evaluated by Wipro judges.
-- 🥉 Third Prize — Pyronix, Kongunadu College, for the QueueCare paper presentation.
+- 🥈 Second Prize - Buildathon, evaluated by Wipro judges.
+- 🥉 Third Prize - Pyronix, Kongunadu College, for the QueueCare paper presentation.
 
 These achievements recognize the team's work in developing and presenting a technology-driven solution to a real-world challenge.
 
