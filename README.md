@@ -4,15 +4,8 @@ Less Waiting. Better Care. Smarter Queues.
 
 QueueCare is a digital queue management solution designed to make healthcare visits more organized and accessible. It combines digital token management, live queue status, patient registration, appointment booking, and an administrative dashboard with an SMS-based interface for patients who cannot access the web dashboard.
 
-🌐 Live Demo: "Launch QueueCare" (YOUR_LIVE_DEMO_URL)
+🌐 Live Demo: "Launch QueueCare" --> queuecare-pro.vercel.app
 
-"Project Status" (https://img.shields.io/badge/Status-Prototype%20%7C%20Live%20Demo-brightgreen)
-"React" (https://img.shields.io/badge/React-Frontend-61DAFB?logo=react&logoColor=black)
-"TypeScript" (https://img.shields.io/badge/TypeScript-Type--Safe-3178C6?logo=typescript&logoColor=white)
-"Vite" (https://img.shields.io/badge/Vite-Build%20Tool-646CFF?logo=vite&logoColor=white)
-"Tailwind CSS" (https://img.shields.io/badge/Tailwind%20CSS-Styling-06B6D4?logo=tailwindcss&logoColor=white)
-
----
 
 📌 Overview
 
